@@ -1,0 +1,4 @@
+pyserial>=3.5
+PyQt5>=5.15
+Pillow>=9.0
+svgpathtools>=1.4
