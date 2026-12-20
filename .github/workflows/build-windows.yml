@@ -1,0 +1,56 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build EXE
+        run: |
+          pyinstaller --noconfirm --clean ^
+            --name LaserForge ^
+            --windowed ^
+            --onefile ^
+            --add-data "profiles;profiles" ^
+            --add-data "assets;assets" ^
+            --hidden-import=serial.tools.list_ports ^
+            --hidden-import=PIL ^
+            --hidden-import=svgpathtools ^
+            run.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LaserForge-Windows
+          path: dist/LaserForge.exe
+
+      - name: Create Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/LaserForge.exe
+          generate_release_notes: true
