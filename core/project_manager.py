@@ -93,6 +93,18 @@ class ProjectManager:
             obj.x += dx
             obj.y += dy
 
+
+    def set_by_anchor(self, obj_id: str, anchor: str, x: float, y: float):
+        """Установить объект по точке привязки (tl/tc/tr/ml/mc/mr/bl/bc/br)"""
+        obj = self.project.get_object(obj_id)
+        if obj:
+            obj.set_by_anchor(anchor, x, y)
+
+    def offset_object(self, obj_id: str, dx: float, dy: float):
+        obj = self.project.get_object(obj_id)
+        if obj:
+            obj.offset(dx, dy)
+
     def set_size(self, obj_id: str, width: float, height: float):
         """Изменить размер объекта (мм)"""
         obj = self.project.get_object(obj_id)

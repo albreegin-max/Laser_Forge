@@ -131,6 +131,34 @@ class LaserObject:
         """x, y, x2, y2"""
         return (self.x, self.y, self.x + self.width * self.scale, self.y + self.height * self.scale)
 
+
+    def get_anchor_point(self, anchor: str) -> Tuple[float, float]:
+        """9 точек габаритной рамки.
+        anchor: tl,tc,tr, ml,mc,mr, bl,bc,br
+        (top/mid/bottom + left/center/right)
+        """
+        x1, y1 = self.x, self.y
+        x2 = self.x + self.width * self.scale
+        y2 = self.y + self.height * self.scale
+        cx = (x1 + x2) / 2
+        cy = (y1 + y2) / 2
+        points = {
+            "tl": (x1, y1), "tc": (cx, y1), "tr": (x2, y1),
+            "ml": (x1, cy), "mc": (cx, cy), "mr": (x2, cy),
+            "bl": (x1, y2), "bc": (cx, y2), "br": (x2, y2),
+        }
+        return points.get(anchor, (x1, y1))
+
+    def set_by_anchor(self, anchor: str, target_x: float, target_y: float):
+        """Переместить объект так, чтобы указанная точка рамки оказалась в (target_x, target_y)"""
+        ax, ay = self.get_anchor_point(anchor)
+        self.x += target_x - ax
+        self.y += target_y - ay
+
+    def offset(self, dx: float, dy: float):
+        self.x += dx
+        self.y += dy
+
     def duplicate(self, offset_x: float = 10.0, offset_y: float = 0.0) -> "LaserObject":
         """Создать копию объекта со смещением"""
         new_obj = LaserObject(

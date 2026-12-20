@@ -81,8 +81,9 @@ class ProfileManager:
             groups[key].append(p)
         return groups
 
-    def create_custom(self, name: str, material: str, action: str = "engrave",
-                      power: float = 50, speed: float = 2000, passes: int = 1,
+    def create_custom(self, name: str, material: str = "", action: str = "engrave",
+                      power: float = 50, power_min: float = 0, power_max: float = 100,
+                      speed: float = 2000, passes: int = 1,
                       line_interval: float = 0.1, dpi: int = 254,
                       mode: str = "grayscale", remarks: str = "") -> MaterialProfile:
         """Создать пользовательский профиль"""
@@ -90,18 +91,46 @@ class ProfileManager:
         profile = MaterialProfile(
             id=str(uuid.uuid4()),
             name=name,
-            material=material,
-            action=ActionType(action),
+            material=material or name,
+            action=ActionType(action) if action in ("engrave", "cut") else ActionType.ENGRAVE,
             power=power,
+            power_min=power_min,
+            power_max=power_max,
             speed=speed,
             passes=passes,
             line_interval=line_interval,
             dpi=dpi,
-            mode=ProcessMode(mode),
+            mode=ProcessMode(mode) if mode in [m.value for m in ProcessMode] else ProcessMode.GRAYSCALE,
             remarks=remarks,
         )
         self.add(profile)
+        self.save()
         return profile
+
+    def rename(self, profile_id: str, new_name: str) -> bool:
+        p = self.get(profile_id)
+        if not p:
+            return False
+        p.name = new_name
+        self.save()
+        return True
+
+    def update_profile(self, profile_id: str, **kwargs) -> bool:
+        p = self.get(profile_id)
+        if not p:
+            return False
+        for k, v in kwargs.items():
+            if hasattr(p, k) and v is not None:
+                setattr(p, k, v)
+        self.save()
+        return True
+
+    def delete(self, profile_id: str) -> bool:
+        if profile_id not in self.profiles:
+            return False
+        del self.profiles[profile_id]
+        self.save()
+        return True
 
 
 # Глобальный экземпляр для удобства
