@@ -204,6 +204,7 @@ class CanvasView(QGraphicsView):
         self.workpiece_w = 0.0
         self.workpiece_h = 0.0
         self._workpiece_item = None
+        self._workpiece_label = None
         self.setRenderHint(QPainter.Antialiasing)
         self.setDragMode(QGraphicsView.RubberBandDrag)
         self.setBackgroundBrush(QBrush(QColor(35, 35, 40)))
@@ -283,12 +284,14 @@ class CanvasView(QGraphicsView):
         """Пунктирная рамка заготовки"""
         self.workpiece_w = width_mm
         self.workpiece_h = height_mm
-        if self._workpiece_item is not None:
-            try:
-                self.scene.removeItem(self._workpiece_item)
-            except Exception:
-                pass
-            self._workpiece_item = None
+        for old_item in (self._workpiece_item, self._workpiece_label):
+            if old_item is not None:
+                try:
+                    self.scene.removeItem(old_item)
+                except Exception:
+                    pass
+        self._workpiece_item = None
+        self._workpiece_label = None
         if width_mm <= 0 or height_mm <= 0:
             return
         from PyQt5.QtCore import Qt as _Qt

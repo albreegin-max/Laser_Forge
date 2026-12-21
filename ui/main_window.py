@@ -267,6 +267,18 @@ class MainWindow(QMainWindow):
         root.addWidget(right_w)
         self.statusBar().showMessage("LaserForge готов")
 
+    def _apply_workpiece(self):
+        """Показать габариты заготовки на рабочем поле."""
+        width = self.spin_stock_w.value()
+        height = self.spin_stock_h.value()
+        if width <= 0 or height <= 0:
+            QMessageBox.warning(self, "Заготовка", "Размеры должны быть больше нуля.")
+            return
+        self.canvas.set_workpiece(width, height)
+        self.statusBar().showMessage(
+            f"Заготовка: {width:.0f} × {height:.0f} мм", 3000
+        )
+
     def _refresh_ports(self):
         self.port_combo.clear()
         ports = GRBLController.list_port_names()
